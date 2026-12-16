@@ -100,12 +100,49 @@ public class CommentController {
 	/** Response body representing a single comment. */
 	public record CommentResponse(String id, String author, String content, Instant createdAt) {
 
-		public static Builder builder() {
+		public static IdStage builder() {
 			return new Builder();
 		}
 
-		/** Builder for {@link CommentResponse}. */
-		public static final class Builder {
+		/** First stage of the {@link CommentResponse} builder; requires the ID. */
+		public interface IdStage {
+
+			AuthorStage id(String id);
+
+		}
+
+		/** Second stage of the {@link CommentResponse} builder; requires the author. */
+		public interface AuthorStage {
+
+			ContentStage author(String author);
+
+		}
+
+		/** Third stage of the {@link CommentResponse} builder; requires the content. */
+		public interface ContentStage {
+
+			CreatedAtStage content(String content);
+
+		}
+
+		/**
+		 * Fourth stage of the {@link CommentResponse} builder; requires the timestamp.
+		 */
+		public interface CreatedAtStage {
+
+			BuildStage createdAt(Instant createdAt);
+
+		}
+
+		/** Final stage of the {@link CommentResponse} builder. */
+		public interface BuildStage {
+
+			CommentResponse build();
+
+		}
+
+		/** Staged builder for {@link CommentResponse}. */
+		private static final class Builder implements IdStage, AuthorStage, ContentStage, CreatedAtStage, BuildStage {
 
 			@Nullable private String id;
 
@@ -118,26 +155,31 @@ public class CommentController {
 			private Builder() {
 			}
 
-			public Builder id(String id) {
+			@Override
+			public AuthorStage id(String id) {
 				this.id = id;
 				return this;
 			}
 
-			public Builder author(String author) {
+			@Override
+			public ContentStage author(String author) {
 				this.author = author;
 				return this;
 			}
 
-			public Builder content(String content) {
+			@Override
+			public CreatedAtStage content(String content) {
 				this.content = content;
 				return this;
 			}
 
-			public Builder createdAt(Instant createdAt) {
+			@Override
+			public BuildStage createdAt(Instant createdAt) {
 				this.createdAt = createdAt;
 				return this;
 			}
 
+			@Override
 			public CommentResponse build() {
 				return new CommentResponse(Objects.requireNonNull(this.id, "id is required"),
 						Objects.requireNonNull(this.author, "author is required"),
@@ -153,12 +195,62 @@ public class CommentController {
 	public record PaginationResponse(long totalComments, long totalPages, int currentPage, int limit,
 			boolean hasNextPage, boolean hasPrevPage) {
 
-		public static Builder builder() {
+		public static TotalCommentsStage builder() {
 			return new Builder();
 		}
 
-		/** Builder for {@link PaginationResponse}. */
-		public static final class Builder {
+		/** First stage of the {@link PaginationResponse} builder. */
+		public interface TotalCommentsStage {
+
+			TotalPagesStage totalComments(long totalComments);
+
+		}
+
+		/** Second stage of the {@link PaginationResponse} builder. */
+		public interface TotalPagesStage {
+
+			CurrentPageStage totalPages(long totalPages);
+
+		}
+
+		/** Third stage of the {@link PaginationResponse} builder. */
+		public interface CurrentPageStage {
+
+			LimitStage currentPage(int currentPage);
+
+		}
+
+		/** Fourth stage of the {@link PaginationResponse} builder. */
+		public interface LimitStage {
+
+			HasNextPageStage limit(int limit);
+
+		}
+
+		/** Fifth stage of the {@link PaginationResponse} builder. */
+		public interface HasNextPageStage {
+
+			HasPrevPageStage hasNextPage(boolean hasNextPage);
+
+		}
+
+		/** Sixth stage of the {@link PaginationResponse} builder. */
+		public interface HasPrevPageStage {
+
+			BuildStage hasPrevPage(boolean hasPrevPage);
+
+		}
+
+		/** Final stage of the {@link PaginationResponse} builder. */
+		public interface BuildStage {
+
+			PaginationResponse build();
+
+		}
+
+		/** Staged builder for {@link PaginationResponse}. */
+		private static final class Builder implements TotalCommentsStage, TotalPagesStage, CurrentPageStage, LimitStage,
+				HasNextPageStage, HasPrevPageStage, BuildStage {
 
 			private long totalComments;
 
@@ -175,36 +267,43 @@ public class CommentController {
 			private Builder() {
 			}
 
-			public Builder totalComments(long totalComments) {
+			@Override
+			public TotalPagesStage totalComments(long totalComments) {
 				this.totalComments = totalComments;
 				return this;
 			}
 
-			public Builder totalPages(long totalPages) {
+			@Override
+			public CurrentPageStage totalPages(long totalPages) {
 				this.totalPages = totalPages;
 				return this;
 			}
 
-			public Builder currentPage(int currentPage) {
+			@Override
+			public LimitStage currentPage(int currentPage) {
 				this.currentPage = currentPage;
 				return this;
 			}
 
-			public Builder limit(int limit) {
+			@Override
+			public HasNextPageStage limit(int limit) {
 				this.limit = limit;
 				return this;
 			}
 
-			public Builder hasNextPage(boolean hasNextPage) {
+			@Override
+			public HasPrevPageStage hasNextPage(boolean hasNextPage) {
 				this.hasNextPage = hasNextPage;
 				return this;
 			}
 
-			public Builder hasPrevPage(boolean hasPrevPage) {
+			@Override
+			public BuildStage hasPrevPage(boolean hasPrevPage) {
 				this.hasPrevPage = hasPrevPage;
 				return this;
 			}
 
+			@Override
 			public PaginationResponse build() {
 				return new PaginationResponse(this.totalComments, this.totalPages, this.currentPage, this.limit,
 						this.hasNextPage, this.hasPrevPage);

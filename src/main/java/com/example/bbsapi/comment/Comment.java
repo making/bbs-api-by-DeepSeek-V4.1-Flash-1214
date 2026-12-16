@@ -55,12 +55,47 @@ public record Comment(String id, String author, String content, Instant createdA
 		._instant(CREATED_AT)
 		.apply(Comment::new);
 
-	public static Builder builder() {
+	public static IdStage builder() {
 		return new Builder();
 	}
 
-	/** Builder for {@link Comment}. */
-	public static final class Builder {
+	/** First stage of the {@link Comment} builder; requires the comment ID. */
+	public interface IdStage {
+
+		AuthorStage id(String id);
+
+	}
+
+	/** Second stage of the {@link Comment} builder; requires the author. */
+	public interface AuthorStage {
+
+		ContentStage author(String author);
+
+	}
+
+	/** Third stage of the {@link Comment} builder; requires the content. */
+	public interface ContentStage {
+
+		CreatedAtStage content(String content);
+
+	}
+
+	/** Fourth stage of the {@link Comment} builder; requires the creation timestamp. */
+	public interface CreatedAtStage {
+
+		BuildStage createdAt(Instant createdAt);
+
+	}
+
+	/** Final stage of the {@link Comment} builder. */
+	public interface BuildStage {
+
+		Comment build();
+
+	}
+
+	/** Staged builder for {@link Comment}. */
+	private static final class Builder implements IdStage, AuthorStage, ContentStage, CreatedAtStage, BuildStage {
 
 		@Nullable private String id;
 
@@ -73,26 +108,31 @@ public record Comment(String id, String author, String content, Instant createdA
 		private Builder() {
 		}
 
-		public Builder id(String id) {
+		@Override
+		public AuthorStage id(String id) {
 			this.id = id;
 			return this;
 		}
 
-		public Builder author(String author) {
+		@Override
+		public ContentStage author(String author) {
 			this.author = author;
 			return this;
 		}
 
-		public Builder content(String content) {
+		@Override
+		public CreatedAtStage content(String content) {
 			this.content = content;
 			return this;
 		}
 
-		public Builder createdAt(Instant createdAt) {
+		@Override
+		public BuildStage createdAt(Instant createdAt) {
 			this.createdAt = createdAt;
 			return this;
 		}
 
+		@Override
 		public Comment build() {
 			return TYPED_SCHEMA.validated(this.id, this.author, this.content, this.createdAt);
 		}

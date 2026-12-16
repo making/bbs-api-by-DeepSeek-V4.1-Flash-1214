@@ -86,7 +86,7 @@ public class GlobalExceptionHandler {
 				errorBuilder(HttpStatus.INTERNAL_SERVER_ERROR, request).message("Internal server error").build());
 	}
 
-	private ErrorResponse.Builder errorBuilder(HttpStatus status, HttpServletRequest request) {
+	private ErrorResponse.MessageStage errorBuilder(HttpStatus status, HttpServletRequest request) {
 		return ErrorResponse.builder()
 			.timestamp(this.instantSource.instant())
 			.status(status.value())
@@ -101,12 +101,55 @@ public class GlobalExceptionHandler {
 	/** Common error response body for all endpoints. */
 	public record ErrorResponse(Instant timestamp, int status, String error, String message, String path) {
 
-		public static Builder builder() {
+		public static TimestampStage builder() {
 			return new Builder();
 		}
 
-		/** Builder for {@link ErrorResponse}. */
-		public static final class Builder {
+		/** First stage of the {@link ErrorResponse} builder; requires the timestamp. */
+		public interface TimestampStage {
+
+			StatusStage timestamp(Instant timestamp);
+
+		}
+
+		/** Second stage of the {@link ErrorResponse} builder; requires the status. */
+		public interface StatusStage {
+
+			ErrorStage status(int status);
+
+		}
+
+		/** Third stage of the {@link ErrorResponse} builder; requires the error text. */
+		public interface ErrorStage {
+
+			PathStage error(String error);
+
+		}
+
+		/** Fourth stage of the {@link ErrorResponse} builder; requires the path. */
+		public interface PathStage {
+
+			MessageStage path(String path);
+
+		}
+
+		/** Fifth stage of the {@link ErrorResponse} builder; requires the message. */
+		public interface MessageStage {
+
+			BuildStage message(String message);
+
+		}
+
+		/** Final stage of the {@link ErrorResponse} builder. */
+		public interface BuildStage {
+
+			ErrorResponse build();
+
+		}
+
+		/** Staged builder for {@link ErrorResponse}. */
+		private static final class Builder
+				implements TimestampStage, StatusStage, ErrorStage, PathStage, MessageStage, BuildStage {
 
 			@Nullable private Instant timestamp;
 
@@ -121,31 +164,37 @@ public class GlobalExceptionHandler {
 			private Builder() {
 			}
 
-			public Builder timestamp(Instant timestamp) {
+			@Override
+			public StatusStage timestamp(Instant timestamp) {
 				this.timestamp = timestamp;
 				return this;
 			}
 
-			public Builder status(int status) {
+			@Override
+			public ErrorStage status(int status) {
 				this.status = status;
 				return this;
 			}
 
-			public Builder error(String error) {
+			@Override
+			public PathStage error(String error) {
 				this.error = error;
 				return this;
 			}
 
-			public Builder message(String message) {
-				this.message = message;
-				return this;
-			}
-
-			public Builder path(String path) {
+			@Override
+			public MessageStage path(String path) {
 				this.path = path;
 				return this;
 			}
 
+			@Override
+			public BuildStage message(String message) {
+				this.message = message;
+				return this;
+			}
+
+			@Override
 			public ErrorResponse build() {
 				return new ErrorResponse(Objects.requireNonNull(this.timestamp, "timestamp is required"), this.status,
 						Objects.requireNonNull(this.error, "error is required"),

@@ -65,37 +65,71 @@ public record CommentPageRequest(int page, int limit, SortOrder sort) {
 		return (long) (this.page - 1) * this.limit;
 	}
 
-	public static Builder builder() {
+	public static PageStage builder() {
 		return new Builder();
 	}
 
-	/** Builder for {@link CommentPageRequest}. */
-	public static final class Builder {
+	/**
+	 * First stage of the {@link CommentPageRequest} builder; requires the page number.
+	 */
+	public interface PageStage {
 
-		private int page = DEFAULT_PAGE;
+		LimitStage page(int page);
 
-		private int limit = DEFAULT_LIMIT;
+	}
+
+	/** Second stage of the {@link CommentPageRequest} builder; requires the page size. */
+	public interface LimitStage {
+
+		SortStage limit(int limit);
+
+	}
+
+	/** Third stage of the {@link CommentPageRequest} builder; requires the sort order. */
+	public interface SortStage {
+
+		BuildStage sort(SortOrder sort);
+
+	}
+
+	/** Final stage of the {@link CommentPageRequest} builder. */
+	public interface BuildStage {
+
+		CommentPageRequest build();
+
+	}
+
+	/** Staged builder for {@link CommentPageRequest}. */
+	private static final class Builder implements PageStage, LimitStage, SortStage, BuildStage {
+
+		private int page;
+
+		private int limit;
 
 		@Nullable private SortOrder sort;
 
 		private Builder() {
 		}
 
-		public Builder page(int page) {
+		@Override
+		public LimitStage page(int page) {
 			this.page = page;
 			return this;
 		}
 
-		public Builder limit(int limit) {
+		@Override
+		public SortStage limit(int limit) {
 			this.limit = limit;
 			return this;
 		}
 
-		public Builder sort(SortOrder sort) {
+		@Override
+		public BuildStage sort(SortOrder sort) {
 			this.sort = sort;
 			return this;
 		}
 
+		@Override
 		public CommentPageRequest build() {
 			return TYPED_SCHEMA.validated(this.page, this.limit, this.sort);
 		}

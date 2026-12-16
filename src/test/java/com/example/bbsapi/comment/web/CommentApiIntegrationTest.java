@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 
 import com.example.bbsapi.comment.Comment;
 import com.example.bbsapi.comment.CommentPageRequest;
+import com.example.bbsapi.comment.SortOrder;
 import com.example.bbsapi.comment.web.CommentController.CommentListResponse;
 import com.example.bbsapi.comment.web.CommentController.CommentResponse;
 import com.example.bbsapi.comment.web.CommentController.PaginationResponse;
@@ -198,19 +199,11 @@ class CommentApiIntegrationTest {
 					(ex) -> assertThat(ex.violations()).extracting(ConstraintViolation::message)
 						.containsExactly("\"id\" must be a valid UUID", "\"author\" must not be blank"));
 
-		assertThatThrownBy(() -> Comment.builder()
-			.author("alice")
-			.content("hello")
-			.createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-			.build()).isInstanceOfSatisfying(ConstraintViolationsException.class,
+		assertThatThrownBy(() -> CommentPageRequest.builder().page(0).limit(101).sort(SortOrder.NEWEST).build())
+			.isInstanceOfSatisfying(ConstraintViolationsException.class,
 					(ex) -> assertThat(ex.violations()).extracting(ConstraintViolation::message)
-						.containsExactly("\"id\" must not be blank"));
-
-		assertThatThrownBy(() -> CommentPageRequest.builder().page(0).limit(101).build()).isInstanceOfSatisfying(
-				ConstraintViolationsException.class,
-				(ex) -> assertThat(ex.violations()).extracting(ConstraintViolation::message)
-					.containsExactly("\"page\" must be greater than or equal to 1",
-							"\"limit\" must be less than or equal to 100", "\"sort\" must not be null"));
+						.containsExactly("\"page\" must be greater than or equal to 1",
+								"\"limit\" must be less than or equal to 100"));
 
 		Map<String, Object> invalidRow = Map.of("id", UUID.randomUUID().toString(), "author", "alice", "content",
 				"hello", "createdAt", "not-a-timestamp");
